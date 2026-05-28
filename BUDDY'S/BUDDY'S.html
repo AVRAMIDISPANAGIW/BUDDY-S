@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Floating Parallelograms</title>
+
+  <style>
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      overflow: hidden;
+      background: radial-gradient(circle at center, #1a1a1a, #050505);
+      width: 100vw;
+      height: 100vh;
+      position: relative;
+      font-family: Arial, sans-serif;
+      perspective: 1000px;
+    }
+
+    .paper {
+      position: absolute;
+      width: 220px;
+      height: 90px;
+      justify-content: center;
+      align-items: center;
+      user-select: none;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .paper span {
+      color: white;
+      font-size: 28px;
+      font-weight: bold;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+    }
+
+    .paper:hover {
+      box-shadow:
+        0 0 20px rgba(255,0,0,0.4),
+        0 0 60px rgba(255,0,0,0.2);
+    }
+    .bg-text {
+
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 8rem;
+  font-weight: bold;
+  color: rgba(255,255,255,0.06);
+  letter-spacing: 15px;
+  z-index: 1;
+  pointer-events: none;
+}
+.paper img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  border-radius: 20px;
+}
+  </style>
+</head>
+<body>
+     <h1 class="bg-text">BUDDYS'S</h1>   
+  <script>
+    const papers = [];
+
+   const amount =
+  Math.ceil(window.innerWidth / 180) *
+  Math.ceil(window.innerHeight / 120);
+
+  for(let i = 0; i < amount; i++) {
+      const paper = document.createElement('div');
+      paper.classList.add('paper');
+      const image = document.createElement('img');
+
+image.src = "logob.png";
+
+paper.appendChild(image);
+      const x = Math.random() * (window.innerWidth - 240);
+      const y = Math.random() * (window.innerHeight - 120);
+      paper.style.left = '0px';
+      paper.style.top = '0px';
+      document.body.appendChild(paper);
+      papers.push({
+        el: paper,
+        x,
+        y,
+        vx: 0,
+        vy: 0,
+        scale: 0.001 + Math.random() * 0.8,
+        rotation: Math.random() * 40 - 20
+      });
+    }
+
+    let mouseX = 0;
+    let mouseY = 0;
+    let prevMouseX = 0;
+    let prevMouseY = 0;
+
+    document.addEventListener('mousemove', (e) => {
+      prevMouseX = mouseX;
+      prevMouseY = mouseY;
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+      const mouseVX = mouseX - prevMouseX;
+      const mouseVY = mouseY - prevMouseY;
+      papers.forEach(paper => {
+        const centerX = paper.x + 110;
+        const centerY = paper.y + 45;
+        const dx = centerX - mouseX;
+        const dy = centerY - mouseY;
+        const distance = Math.sqrt(dx * dx + dy * dy);
+        const pushRadius = 140;
+        if(distance < pushRadius) {
+          const strength = (pushRadius - distance) / pushRadius;
+          paper.vx += mouseVX * strength * 0.35;
+          paper.vy += mouseVY * strength * 0.35;
+        }
+
+      });
+
+    });
+
+    function animate() {
+
+      papers.forEach(paper => {
+
+        paper.vx *= 0.94;
+        paper.vy *= 0.94;
+
+        paper.x += paper.vx;
+        paper.y += paper.vy;
+
+       
+       
+
+        paper.el.style.transform = `
+          translate(${paper.x}px, ${paper.y}px)
+          rotate(${paper.vx * 1.5}deg)
+          rotateX(${paper.vy * 0.8}deg)
+  rotateY(${paper.vx * 0.8}deg)`;
+      });
+
+      requestAnimationFrame(animate);
+    }
+    animate();
+  </script>
+</body>
+</html>
